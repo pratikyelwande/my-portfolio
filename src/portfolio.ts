@@ -11,13 +11,13 @@ export const contact = {
 export type Project = {
   id: string
   name: string
-  shortName: string
+  shortName?: string
   status: string
   intro: string
   stack: string[]
   details: { title: string; text: string }[]
   diagram?: string[]
-  source?: string
+  source: string
   demoGuide?: string
 }
 
@@ -28,7 +28,7 @@ export const projects: Project[] = [
     shortName: 'AI Support',
     status: 'Local demo',
     intro:
-      'Support agents need to route tickets and answer from the right policy. I built a workflow that classifies requests, retrieves relevant policy, and drafts a reply for a human to approve.',
+      'I built a tool that routes support tickets, finds relevant policies, and drafts replies for agents to approve.',
     stack: ['React', 'FastAPI', 'PostgreSQL', 'DistilBERT', 'MiniLM', 'FAISS'],
     source: 'https://github.com/pratikyelwande/ai-support-intelligence',
     demoGuide:
@@ -37,7 +37,7 @@ export const projects: Project[] = [
     details: [
       {
         title: 'Classify intent',
-        text: 'I used TF-IDF as a baseline and DistilBERT to predict ticket intent. FastAPI applies routing rules and sends uncertain cases to the support queue.',
+        text: 'I used TF-IDF as a baseline and DistilBERT with PyTorch to predict ticket intent. FastAPI applies routing rules and sends uncertain cases to the support queue.',
       },
       {
         title: 'Retrieve policy',
@@ -58,41 +58,80 @@ export const projects: Project[] = [
     name: 'IMDb Genre Movie Recommender',
     shortName: 'IMDb',
     status: 'In progress',
+    source: 'https://github.com/pratikyelwande/imdb-movie-recommender',
     intro:
-      'Finding a film by genre can mean scrolling through hundreds of titles. This terminal tool ranks matches from a 1990–2026 catalog by rating or vote count.',
-    stack: ['Python', 'pandas', 'IMDb public datasets'],
+      'A perfect score from a handful of votes can be misleading. This picker ranks films by genre and gives more weight to ratings backed by more votes.',
+    stack: ['Python', 'pandas', 'Next.js', 'TypeScript', 'Seaborn'],
     details: [
       {
-        title: 'How the ranking works',
-        text: 'Enter a genre and optionally filter by release year, rating, votes, and runtime. Python and pandas filter and sort IMDb’s public data. The ranking uses your criteria without training a personalized model.',
+        title: 'From IMDb data to a shortlist',
+        text: 'pandas joins IMDb’s public datasets into a 1990–2026 catalog. The adjusted score pulls ratings toward the catalog average when a film has few votes. The Next.js interface reads exported picks. In the terminal, you can filter by year, rating, votes, and runtime or sort by highest rating or most votes.',
       },
       {
-        title: 'Data limits',
-        text: 'Votes count ratings, not views. The datasets don’t include written reviews or current streaming availability. Seaborn analysis is planned.',
+        title: 'What the data shows',
+        text: 'The analysis script uses Seaborn and Matplotlib to compare ratings and vote counts. Votes count ratings, not views. The data excludes written reviews and streaming availability. The ranking uses explicit criteria without a personalized model.',
       },
     ],
   },
   {
-    id: 'network-visualizer',
-    name: 'Neural Network Visualizer & Trainer',
-    shortName: 'Neural Network',
-    status: 'In progress',
+    id: 'billboard-rental',
+    name: 'Billboard Rental Services',
+    shortName: 'Billboard',
+    status: 'Source available',
+    source: 'https://github.com/pratikyelwande/Billboard',
     intro:
-      'Model code alone makes it hard to picture how a network fits together. I’m building a visual tool to make its structure and training behavior easier to follow.',
-    stack: ['React', 'TypeScript', 'Canvas'],
+      'A rental platform where owners submit billboard listings, admins review them, and advertisers request dates and offer a price.',
+    stack: ['React', 'TypeScript', 'Express', 'Prisma', 'PostgreSQL'],
     details: [
       {
-        title: 'Design approach',
-        text: 'My approach is to use TypeScript to describe the network, React to manage the interface, and Canvas to draw the layers and their connections. The goal is to relate changes during training to the network’s structure.',
+        title: 'Separate approvals and bookings',
+        text: 'The React dashboards give owners and admins different views of the same listings. Express handles requests, while Prisma keeps listing approval and booking status separate in PostgreSQL. An approved listing can still have a pending booking.',
+      },
+    ],
+  },
+  {
+    id: 'erozgaar',
+    name: 'eRozgaar Connect',
+    status: 'Source available',
+    source: 'https://github.com/pratikyelwande/erozgaar',
+    intro:
+      'A local jobs portal for workers and employers. Village coordinators can help people register and match workers to available jobs.',
+    stack: ['React', 'Redux Toolkit', 'Spring Boot', 'JPA', 'MySQL'],
+    details: [
+      {
+        title: 'A view for each role',
+        text: 'React Router separates the worker, provider, coordinator, and admin screens. Providers post their requirements, and coordinators handle assignments. The Java backend uses Spring Boot with Spring Data JPA and MySQL.',
+      },
+    ],
+  },
+  {
+    id: 'system-monitor',
+    name: 'Automated System Monitor',
+    status: 'Source available',
+    source: 'https://github.com/pratikyelwande/Automated_Survellience_System',
+    intro:
+      'A Python utility for checking a computer without watching a live dashboard. It records CPU, memory, network, and process activity and emails a report.',
+    stack: ['Python', 'psutil', 'schedule', 'smtplib'],
+    details: [
+      {
+        title: 'From a snapshot to an inbox',
+        text: 'The scheduler runs checks at set intervals. psutil collects system counters and details for running processes. Each run writes a timestamped log, which the mail module attaches to an SMTP message.',
       },
     ],
   },
 ]
 
+export const inProgress = {
+  id: 'network-visualizer',
+  name: 'Neural Network Visualizer & Trainer',
+  text: 'I’m working on a visual guide to network structure and training behavior. My approach uses TypeScript to describe the network, React for the controls, and Canvas to draw the layers and connections.',
+}
+
 export const skills = [
   ['Languages', 'Python, SQL, Java, JavaScript, TypeScript'],
-  ['Data & ML', 'pandas, NumPy, scikit-learn, Matplotlib, Seaborn, PyTorch, TensorFlow'],
-  ['Language AI', 'NLP, Transformers, LLMs, RAG'],
-  ['Applications', 'React, FastAPI, Spring Boot, PostgreSQL, MongoDB'],
-  ['Tools', 'Docker, Git, Linux'],
+  ['Data & analysis', 'pandas, NumPy, scikit-learn, Matplotlib, Seaborn'],
+  ['AI & retrieval', 'PyTorch, TensorFlow, NLP, Transformers, LLMs, RAG, FAISS'],
+  ['Frontend', 'React, Next.js, Redux Toolkit, Material UI, Tailwind CSS, Three.js'],
+  ['APIs & databases', 'FastAPI, Express, Spring Boot, Prisma, PostgreSQL, MySQL, MongoDB'],
+  ['Development tools', 'Git, Linux, Docker, Vite, GitHub Actions'],
 ]

@@ -55,7 +55,9 @@ const vertexShader = /* glsl */ `
     float light = .34 + .85*ridge + .17*seed + .2*wave;
     light *= .14 + .86*smoothstep(-.25, .25, p.z);
     light += edge*.32;
-    tint = mix(vec3(.26,.63,.1), vec3(.68,1.,.35), ridge) * light;
+    float hue = smoothstep(-.7, .8, p.y - p.x * .48 + wave);
+    vec3 base = mix(vec3(.24,.88,.68), vec3(.54,.48,.98), hue);
+    tint = mix(base * .66, base + vec3(.12,.08,.10), ridge) * light;
     gl_Position = vec4(p.xy * radius, 0., 1.);
     gl_PointSize = max(1., (1.53 + 1.16*ridge + .27*seed - .78*edge) * scale);
   }

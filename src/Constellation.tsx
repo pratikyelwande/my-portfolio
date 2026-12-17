@@ -7,6 +7,7 @@ type Scene = ReturnType<typeof import('./scene').startScene>
 function Planet() {
   const canvas = useRef<HTMLCanvasElement>(null)
   const scene = useRef<Scene | null>(null)
+  const [active, setActive] = useState(false)
   const [ready, setReady] = useState(false)
   const [paused, setPaused] = useState(false)
   const pausedRef = useRef(false)
@@ -28,6 +29,7 @@ function Planet() {
       if (disposed || lost) return
       if (reduced.matches) return clear()
       const active = visible && !document.hidden
+      setActive(active)
       if (scene.current) return scene.current.setActive(active && !pausedRef.current)
       if (!active || loading) return
       loading = true
@@ -80,6 +82,7 @@ function Planet() {
         {!ready && <img src="./planet.webp" alt="" width="720" height="720" />}
         <canvas ref={canvas} style={{ visibility: ready ? 'visible' : 'hidden' }} />
       </div>
+      <Orbits front running={ready && active && !paused} />
       {ready && (
         <button
           className="motion"
@@ -101,19 +104,32 @@ const tracks = [
   { rx: 280, ry: 240, tilt: -52 },
 ]
 
-function Orbits({ front = false }: { front?: boolean }) {
+function Orbits({ front = false, running = false }: { front?: boolean; running?: boolean }) {
   return (
     <svg className={front ? 'orbits front' : 'orbits'} viewBox="0 0 700 600" aria-hidden="true">
       {tracks.map(({ rx, ry, tilt }, i) => (
         <g key={tilt} transform={`translate(350 300) rotate(${tilt})`}>
           <path
             d={`M-${rx} 0 A${rx} ${ry} 0 0 ${front ? 0 : 1} ${rx} 0`}
-            stroke={i === 0 ? '#dbfcad' : '#eeeedd'}
+            stroke={i === 0 ? '#9ff5da' : '#c9c9ee'}
             opacity={i === 2 ? 0.38 : 0.52}
             strokeWidth={i === 0 ? 1.1 : 0.8}
             strokeDasharray={i === 2 ? '3 6' : undefined}
             fill="none"
           />
+          {front && i < 2 && (
+            <path
+              className="orbit-trace"
+              d={`M-${rx} 0 A${rx} ${ry} 0 0 0 ${rx} 0`}
+              style={{ animationPlayState: running ? 'running' : 'paused' }}
+              pathLength="1"
+              strokeDasharray=".035 .965"
+              strokeLinecap="round"
+              strokeWidth="2"
+              stroke={i === 0 ? 'var(--accent)' : 'var(--iris)'}
+              fill="none"
+            />
+          )}
           {[17, 70, 146].map((angle, n) => {
             const t = ((angle + i * 8) * Math.PI) / 180
             return (
@@ -122,7 +138,7 @@ function Orbits({ front = false }: { front?: boolean }) {
                 cx={rx * Math.cos(t)}
                 cy={(front ? 1 : -1) * ry * Math.sin(t)}
                 r={n === i ? 3.6 : 1.8}
-                fill={n === i ? '#efefda' : '#b5bba8'}
+                fill={n === i ? '#e3edff' : '#b3bed1'}
               />
             )
           })}
@@ -148,8 +164,7 @@ export function Constellation() {
       <div className="stars" aria-hidden="true" />
       <Orbits />
       <Planet />
-      <Orbits front />
-      {projects.map((project, index) => (
+      {projects.slice(0, 3).map((project, index) => (
         <a
           key={project.id}
           href={`#${project.id}`}

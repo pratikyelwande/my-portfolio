@@ -10,11 +10,19 @@ import {
   X,
   Plus,
   Clapperboard,
-  Network,
+  PanelsTopLeft,
+  BriefcaseBusiness,
+  Activity,
+  CodeXml,
+  ChartNoAxesCombined,
+  BrainCircuit,
+  Server,
+  Terminal,
+  Monitor,
   BookOpen,
 } from 'lucide-react'
 import { Constellation } from './Constellation'
-import { contact, projects, skills, type Project } from './portfolio'
+import { contact, projects, skills, inProgress, type Project } from './portfolio'
 
 function GitHubIcon() {
   return (
@@ -85,6 +93,7 @@ function Header() {
         </button>
         <nav id="main-nav" className={isOpen ? 'expanded' : ''} aria-label="Main">
           <a href="#projects">Projects</a>
+          <a href="#stack">Stack</a>
           <a href="#about">About</a>
           <a href="#experience">Experience</a>
           <a href="#contact" className="button outline">
@@ -131,14 +140,14 @@ function Diagram({ labels }: { labels: string[] }) {
     <svg className="diagram" viewBox="0 0 460 330" role="img" aria-label={labels.join(', then ')}>
       <defs>
         <pattern id="dots" width="12" height="12" patternUnits="userSpaceOnUse">
-          <circle cx="1" cy="1" r="1" fill="#c0ff74" />
+          <circle cx="1" cy="1" r="1" fill="#9aefd4" />
         </pattern>
         <linearGradient id="glass" x1="0" y1="1" x2="1" y2="0">
-          <stop stopColor="#354625" />
-          <stop offset="1" stopColor="#10170e" />
+          <stop stopColor="#254c49" />
+          <stop offset="1" stopColor="#101424" />
         </linearGradient>
       </defs>
-      <g stroke="#9ab17c" strokeDasharray="3 5" strokeWidth=".85">
+      <g stroke="#aebcda" strokeDasharray="3 5" strokeWidth=".85">
         <path d="M46 88v158M158 32v158M270 88v158M158 144v158" />
       </g>
       {labels.map((_, i) => {
@@ -152,14 +161,14 @@ function Diagram({ labels }: { labels: string[] }) {
                 rx="6"
                 fill="url(#glass)"
                 fillOpacity=".82"
-                stroke="#bafd54"
+                stroke="#8ff1d4"
               />
               {n === 0 && <rect x="6" y="6" width="100" height="100" fill="url(#dots)" />}
               {n === 1 &&
                 Array.from({ length: 8 }, (_, k) => (
                   <path
                     key={k}
-                    stroke="#bafd54"
+                    stroke="#8ff1d4"
                     opacity=".65"
                     d={`M12 ${k * 11 + 18} h${k % 3 === 0 ? 60 : 87}`}
                   />
@@ -168,14 +177,14 @@ function Diagram({ labels }: { labels: string[] }) {
                 <path
                   transform="rotate(-45 56 56)"
                   d="M36 59l14 14 29-32"
-                  stroke="#bafd54"
+                  stroke="#8ff1d4"
                   strokeWidth="3"
                   fill="none"
                 />
               )}
             </g>
-            <path d="M269 88h29l12-12h20" stroke="#92a280" fill="none" />
-            <circle cx="269" cy="88" r="3.5" fill="#bafd54" />
+            <path d="M269 88h29l12-12h20" stroke="#9ba9c8" fill="none" />
+            <circle cx="269" cy="88" r="3.5" fill="#8ff1d4" />
             <text x="310" y="62" fill="currentColor" fontSize="15" fontWeight="500">
               {labels[n]}
             </text>
@@ -186,8 +195,20 @@ function Diagram({ labels }: { labels: string[] }) {
   )
 }
 
+const projectIcons = [BrainCircuit, Clapperboard, PanelsTopLeft, BriefcaseBusiness, Activity]
+
 function ProjectCard({ project, index }: { project: Project; index: number }) {
   const { id, name, intro, stack, source, status, diagram, demoGuide, details } = project
+  const Icon = projectIcons[index]
+  const sourceLink = source && (
+    <a
+      className={diagram ? 'button primary' : 'text-link source-link'}
+      href={source}
+      aria-label={`View source for ${name}`}
+    >
+      <GitHubIcon /> View source <ArrowUpRight size={16} />
+    </a>
+  )
   return (
     <article
       id={id}
@@ -200,8 +221,7 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
           <div className="project-top">
             <span className="project-index">0{index + 1}</span>
             <span className="status">{status}</span>
-            {index === 1 && <Clapperboard />}
-            {index === 2 && <Network />}
+            {!diagram && Icon && <Icon />}
           </div>
           <h3 id={id + '-title'}>{name}</h3>
           <p>{intro}</p>
@@ -210,13 +230,9 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
               <li key={s}>{s}</li>
             ))}
           </ul>
-          {(source || demoGuide) && (
+          {diagram && (source || demoGuide) && (
             <div className="actions">
-              {source && (
-                <a className="button primary" href={source}>
-                  <GitHubIcon /> View source <ArrowUpRight size={16} />
-                </a>
-              )}
+              {sourceLink}
               {demoGuide && (
                 <a className="button outline" href={demoGuide}>
                   <BookOpen size={17} /> Demo guide <ArrowUpRight size={16} />
@@ -231,19 +247,22 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
           </div>
         )}
       </div>
-      <details>
-        <summary>
-          {diagram ? 'How it works' : 'Project notes'} <Plus size={20} />
-        </summary>
-        <div className="notes">
-          {details.map(({ title, text }) => (
-            <div key={title}>
-              <h4>{title}</h4>
-              <p>{text}</p>
-            </div>
-          ))}
-        </div>
-      </details>
+      <div className="project-footer">
+        {!diagram && sourceLink}
+        <details>
+          <summary aria-label={`${diagram ? 'How it works' : 'Project notes'} for ${name}`}>
+            {diagram ? 'How it works' : 'Project notes'} <Plus size={20} />
+          </summary>
+          <div className="notes">
+            {details.map(({ title, text }) => (
+              <div key={title}>
+                <h4>{title}</h4>
+                <p>{text}</p>
+              </div>
+            ))}
+          </div>
+        </details>
+      </div>
     </article>
   )
 }
@@ -253,8 +272,8 @@ function Projects() {
     <section className="wrap section" id="projects" aria-labelledby="work-heading">
       <div className="section-head">
         <h2 id="work-heading">Selected work</h2>
-        <a className="text-link" href={contact.github}>
-          View GitHub <ArrowUpRight size={17} />
+        <a className="text-link" href={contact.github + '?tab=repositories'}>
+          All repositories <ArrowUpRight size={17} />
         </a>
       </div>
       <div className="cards">
@@ -262,6 +281,30 @@ function Projects() {
           <ProjectCard key={p.id} project={p} index={i} />
         ))}
       </div>
+    </section>
+  )
+}
+
+const skillIcons = [CodeXml, ChartNoAxesCombined, BrainCircuit, Monitor, Server, Terminal]
+
+function Stack() {
+  return (
+    <section id="stack" className="wrap section" aria-labelledby="stack-heading">
+      <h2 id="stack-heading">Technologies &amp; libraries</h2>
+      <dl className="toolkit">
+        {skills.map(([group, items], index) => {
+          const Icon = skillIcons[index]
+          return (
+            <div key={group}>
+              <dt>
+                {Icon && <Icon size={21} strokeWidth={1.7} />}
+                {group}
+              </dt>
+              <dd>{items}</dd>
+            </div>
+          )
+        })}
+      </dl>
     </section>
   )
 }
@@ -280,15 +323,11 @@ function About() {
           I enjoy working across the whole process, from preparing datasets and evaluating models to
           building the APIs and interfaces people use.
         </p>
-        <h3>Technical skills</h3>
-        <dl>
-          {skills.map(([group, items]) => (
-            <div key={group}>
-              <dt>{group}</dt>
-              <dd>{items}</dd>
-            </div>
-          ))}
-        </dl>
+        <div className="current-work" id={inProgress.id}>
+          <p className="eyebrow">In progress</p>
+          <h3>{inProgress.name}</h3>
+          <p>{inProgress.text}</p>
+        </div>
       </section>
       <section id="experience" aria-labelledby="exp-heading">
         <h2 id="exp-heading">Experience</h2>
@@ -351,6 +390,22 @@ function Contact() {
 }
 
 export function App() {
+  useEffect(() => {
+    if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches)
+      return
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue
+        if (!entry.target.matches(':target, :focus-within')) entry.target.classList.add('entered')
+        observer.unobserve(entry.target)
+      }
+    })
+    document
+      .querySelectorAll('.project, .toolkit > div, .about-grid section, #contact')
+      .forEach((element) => observer.observe(element))
+    return () => observer.disconnect()
+  }, [])
+
   return (
     <>
       <a className="skip" href="#projects">
@@ -360,6 +415,7 @@ export function App() {
       <main>
         <Hero />
         <Projects />
+        <Stack />
         <About />
         <Contact />
       </main>

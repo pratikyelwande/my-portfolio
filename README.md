@@ -24,7 +24,7 @@ For static hosting, use `npm run build` and select `dist` as the output director
 
 ## Update content
 
-Edit `src/portfolio.ts` for the three projects, their statuses, technology labels, case notes, links, and skills. The first project is featured. Optional links stay hidden while empty.
+Edit `src/portfolio.ts` for the five projects, repository URLs, technology labels, case notes, current work, and skills. The first project is featured and the first three appear in the constellation. Optional links stay hidden while empty.
 
 - Set `contact.linkedin` to your LinkedIn profile URL.
 - Set `contact.email` to a public contact address without the mailto prefix.
